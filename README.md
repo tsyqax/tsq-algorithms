@@ -1,2 +1,2 @@
-# tsq-Algorithms
+# tsq-algorithms
 My Trials and Trials
