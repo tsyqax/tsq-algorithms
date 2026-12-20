@@ -1,6 +1,6 @@
 # PossibleCountK
 
-Note: This was made with AI.
+Note: Logic by me, code by AI. Hard to explain, but hey, it works.
 
 A Branch-and-Bound DFS solver for the Subset Sum problem that iteratively compresses the candidate array before each recursive split using multi-stage preprocessing.
 
