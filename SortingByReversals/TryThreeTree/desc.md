@@ -1,6 +1,6 @@
 # TryThreeTree
 
-Note: Logic by me, code by AI. Hard to explain, but hey, it works.
+Note: Logic by me, code by AI. Hard to explain, but hey, it works.  
 Below description by AI, because my energy is almost zero.
 
 1. Shrink the Active Window (get_bounds)
