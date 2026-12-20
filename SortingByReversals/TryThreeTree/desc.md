@@ -1,6 +1,7 @@
 # TryThreeTree
 
-Note: This was made with AI.
+Note: Logic by me, code by AI. Hard to explain, but hey, it works.
+Below description by AI, because my energy is almost zero.
 
 1. Shrink the Active Window (get_bounds)
    Skip elements already in their final sorted positions at the left (1, 2, ...) and right (..., n-1, n) ends, narrowing the problem to the unsorted range [l..r].
