@@ -19,6 +19,50 @@ Below description by AI, because my energy is almost zero.
    Pick the first move from the trajectory that achieves the fewest total flips, earliest completion bonus, and highest final adjacency score. Repeat until sorted (with a cycle-breaking fallback if all branches revisit a seen state).
 
 
+## Experiment (Bench 2)
+```
+============================================================================
+ EXPERIMENTAL ALGORITHMICS BENCHMARK SUITE: TryThreeTree (3T)
+============================================================================
+ - Python Version : 3.15.2
+ - OS / Platform  : Windows 11 (AMD64)
+ - Random Seed    : 42
+============================================================================
+
+[EXP 1] Exact Optimality & Approximation Ratio (n=10, trials=100, OPT avg=5.82)
+----------------------------------------------------------------------------
+Algorithm            |  Opt Match | Avg Moves | Avg Ratio | Max Ratio |  Avg Time
+----------------------------------------------------------------------------
+TryThreeTree (3T)    |      92.0% |      5.90 |    1.014x |    1.200x |    2.10ms
+KS-1.75 Approx       |      69.0% |      6.15 |    1.059x |    1.400x |    1.16ms
+Greedy-2.0 Approx    |      68.0% |      6.16 |    1.061x |    1.400x |    1.08ms
+----------------------------------------------------------------------------
+
+[EXP 2] Diverse Input Distributions & Structural Traps (n=30)
+----------------------------------------------------------------------------
+Distribution           |   3T Moves |    KS-1.75 | Greedy-2.0 |   3T vs KS
+----------------------------------------------------------------------------
+Uniform_Random (x20)   |      21.70 |      23.10 |      23.30 |      -1.40
+Nearly_Sorted (x20)    |       6.00 |       6.15 |       6.45 |      -0.15
+Complete_Reverse       |       1.00 |       1.00 |       1.00 |      +0.00
+False_Strips           |      14.00 |      14.00 |      14.00 |      +0.00
+Reversed_Strips        |      14.00 |      14.00 |      14.00 |      +0.00
+Gollan_Chain           |      14.00 |      14.00 |      26.00 |      +0.00
+Overlapping_Hurdles    |       3.00 |       3.00 |       5.00 |      +0.00
+----------------------------------------------------------------------------
+
+[EXP 3] Empirical Time Scaling Analysis (trials=10 per size)
+----------------------------------------------------------------------------
+Size (n)   |  Avg Moves |  Avg Time (ms) |  Time Ratio | Empirical O(n^k)
+----------------------------------------------------------------------------
+10         |       6.10 |           2.19 |           - |                -
+20         |      13.60 |          13.13 |       5.98x |        O(n^2.58)
+40         |      30.50 |          91.81 |       6.99x |        O(n^2.81)
+80         |      66.60 |         699.13 |       7.62x |        O(n^2.93)
+160        |     143.10 |        5196.64 |       7.43x |        O(n^2.89)
+----------------------------------------------------------------------------
+```
+
 ## Bench
 ```
 ============
