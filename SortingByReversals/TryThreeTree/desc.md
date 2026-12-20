@@ -1,5 +1,23 @@
 # TryThreeTree
 
+Note: This was made with AI.
+
+1. Shrink the Active Window (get_bounds)
+   Skip elements already in their final sorted positions at the left (1, 2, ...) and right (..., n-1, n) ends, narrowing the problem to the unsorted range [l..r].
+
+2. Generate 3 Candidate Moves (step_once)
+   Generate one candidate reversal from each of three branches:
+   - Branch 0 (Max Block): Find the contiguous strip containing the maximum element in [l..r], and reverse it toward the right end r at the index that maximizes the O(1) boundary adjacency gain (calc_gain).
+   - Branch 1 (Min Block): Find the contiguous strip containing the minimum element in [l..r], and reverse it toward the left end l at the index that maximizes boundary adjacency gain.
+   - Branch 2 (Middle Merge): Use an O(n) position lookup table (pos) to find interior strip boundaries that can connect with an adjacent value (+1 or -1), selecting the move that forms the largest merged strip with the lowest unfolding cost.
+
+3. 3-Step Lookahead Tree (simulate_tree)
+   Explore all 3 branches recursively up to a depth of 3 moves (3 + 9 + 27 trajectories, cached via memo) to evaluate future outcomes instead of relying on a single greedy step.
+
+4. Select & Execute Best Move
+   Pick the first move from the trajectory that achieves the fewest total flips, earliest completion bonus, and highest final adjacency score. Repeat until sorted (with a cycle-breaking fallback if all branches revisit a seen state).
+
+
 ## Bench
 ```
 ============
