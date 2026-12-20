@@ -1,7 +1,7 @@
 from typing import Dict, List, Optional, Tuple
 
 
-def try_three_tree_sort(
+def reversal_sort(
     arr: List[int],
 ) -> Tuple[int, List[Tuple[int, int]], List[int]]:
     a = list(arr)
