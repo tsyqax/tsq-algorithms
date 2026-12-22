@@ -20,26 +20,26 @@ Below description by AI, because my energy is almost zero.
 ## Bench
 ```
 === Sorting Benchmark ===
-
 OS      : Windows-11-10.0.26300-SP0 (AMD64)
 CPU     : AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD (Cores: 12)
 Python  : CPython 3.15.2
 Config  : Seed=42, Runs=5
 
 >>> [1] Random Scaling & Complexity <<<
-     N | Median(ms) |   Min(ms) |   Comparisons | PeakMem(KB) | Empirical O(N^k)
---------------------------------------------------------------------------------
-    10 |      0.074 |     0.073 |           215 |        0.0 |                -
-   100 |      8.957 |     8.734 |        24,580 |        0.1 |        O(N^2.06)
-  1000 |   1108.290 |  1098.951 |     3,013,839 |        0.1 |        O(N^2.09)
-  3000 |  11498.291 | 11327.605 |    29,290,927 |        0.0 |        O(N^2.07)
+     N |   Time(ms) |  Comparisons |      Writes | Mem(KB) | Cmp O(N^k) | Wrt O(N^k)
+------------------------------------------------------------------------------------
+    10 |      0.075 |          215 |          32 |     0.1 |          - |          -
+   100 |      8.825 |       24,580 |         824 |     0.1 |  O(N^2.06) |  O(N^1.41)
+  1000 |   1081.066 |    3,013,839 |      14,616 |     0.1 |  O(N^2.09) |  O(N^1.25)
+  2000 |   4175.231 |   11,021,243 |      32,832 |     0.0 |  O(N^1.87) |  O(N^1.17)
 
 >>> [2] Edge Patterns (Fixed N = 100) <<<
-Pattern        | Median(ms) |   Min(ms) |   Comparisons | PeakMem(KB)
----------------------------------------------------------------------
-Sorted         |      3.629 |     3.506 |        10,002 |        0.0
-Reversed       |      9.033 |     8.844 |        25,059 |        0.0
-NearlySorted   |      8.966 |     8.932 |        25,381 |        0.0
-ManyDups       |      7.309 |     7.268 |        20,575 |        0.0
-Sawtooth       |      9.170 |     8.966 |        25,220 |        0.0
+Pattern        |   Time(ms) |  Comparisons |      Writes | Mem(KB)
+------------------------------------------------------------------
+Sorted         |      3.537 |       10,002 |           0 |     0.0
+Reversed       |      8.973 |       25,059 |       1,000 |     0.0
+NearlySorted   |      8.998 |       25,381 |         202 |     0.0
+ManyDups       |      7.246 |       20,575 |         494 |     0.0
+Sawtooth       |      8.811 |       25,220 |         454 |     0.0
+
 ```
