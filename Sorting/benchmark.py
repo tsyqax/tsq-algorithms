@@ -1,19 +1,25 @@
 import gc
 import math
+import os
+import platform
 import random
 import statistics
 import time
 import tracemalloc
-import os
-import platform
-from typing import Callable, List, Optional
+from typing import Callable, List, Optional, Tuple
+
+from gss_sort import gss_sort
+
 
 class OpCounter:
     comparisons: int = 0
+    writes: int = 0
 
     @classmethod
     def reset(cls) -> None:
         cls.comparisons = 0
+        cls.writes = 0
+
 
 class TrackedInt:
     __slots__ = ('val',)
@@ -42,7 +48,28 @@ class TrackedInt:
             return NotImplemented
         return self.val == other.val
 
-def generate_data(n: int, pattern: str, seed: int) -> List[int]:
+
+class TrackedList(list):
+    def __setitem__(self, index, value) -> None:
+        if isinstance(index, slice):
+            vals = list(value)
+            OpCounter.writes += len(vals)
+            super().__setitem__(index, vals)
+        else:
+            OpCounter.writes += 1
+            super().__setitem__(index, value)
+
+    def append(self, value) -> None:
+        OpCounter.writes += 1
+        super().append(value)
+
+    def extend(self, values) -> None:
+        vals = list(values)
+        OpCounter.writes += len(vals)
+        super().extend(vals)
+
+
+def generate_data(n: int, pattern: str, seed: int = 42) -> List[int]:
     rng = random.Random(seed)
     if pattern == 'Random':
         return [rng.randint(0, n * 10) for _ in range(n)]
@@ -63,9 +90,10 @@ def generate_data(n: int, pattern: str, seed: int) -> List[int]:
         return [i % wave for i in range(n)]
     raise ValueError(f'Unknown pattern: {pattern}')
 
-def _measure_case(sort_fn: Callable[[list], None], raw_data: List[int], runs: int) -> tuple[float, float, int, float]:
+
+def _measure_case(sort_fn: Callable[[list], None], raw_data: List[int], runs: int) -> Tuple[float, int, int, float]:
     expected = sorted(raw_data)
-    tracked = [TrackedInt(x) for x in raw_data]
+    tracked = TrackedList(TrackedInt(x) for x in raw_data)
     OpCounter.reset()
 
     tracemalloc.start()
@@ -74,11 +102,12 @@ def _measure_case(sort_fn: Callable[[list], None], raw_data: List[int], runs: in
     tracemalloc.stop()
 
     if ret is not None:
-        raise TypeError('target_sort must sort in-place and return None.')
+        raise TypeError('sort_fn must sort in-place and return None.')
     if [x.val for x in tracked] != expected:
         raise AssertionError(f'Sorting mismatch (N={len(raw_data)})')
 
     comps = OpCounter.comparisons
+    writes = OpCounter.writes
 
     sort_fn(raw_data.copy())
     times_ms: List[float] = []
@@ -94,54 +123,59 @@ def _measure_case(sort_fn: Callable[[list], None], raw_data: List[int], runs: in
         gc.enable()
 
     med_ms = statistics.median(times_ms)
-    min_ms = min(times_ms)
-    return med_ms, min_ms, comps, peak_mem / 1024
+    return med_ms, comps, writes, peak_mem / 1024
 
-def run_benchmark(sort_fn: Callable[[list], None], sizes: List[int], runs: int = 5) -> None:
+
+def _calc_order(prev_n: Optional[int], prev_ops: Optional[int], n: int, ops: int) -> str:
+    if prev_n is not None and prev_ops and prev_ops > 0 and ops > 0:
+        k = math.log(ops / prev_ops) / math.log(n / prev_n)
+        return f'O(N^{k:.2f})'
+    return '-'
+
+
+def run_benchmark(sort_fn: Callable[[list], None], sizes: List[int], runs: int = 5, seed: int = 42) -> None:
     if not sizes:
         raise ValueError('sizes list cannot be empty.')
 
     mid_n = sizes[(len(sizes) - 1) // 2]
     edge_patterns = ['Sorted', 'Reversed', 'NearlySorted', 'ManyDups', 'Sawtooth']
-    seed = 42
-	
-    print(f'=== Sorting Benchmark ===\n')
-    print(f"OS      : {platform.platform()} ({platform.machine()})")
+
+    print('=== Sorting Benchmark ===')
+    print(f'OS      : {platform.platform()} ({platform.machine()})')
     print(f"CPU     : {platform.processor() or 'Unknown'} (Cores: {os.cpu_count()})")
-    print(f"Python  : {platform.python_implementation()} {platform.python_version()}")
-    print(f"Config  : Seed={seed}, Runs={runs}\n")
+    print(f'Python  : {platform.python_implementation()} {platform.python_version()}')
+    print(f'Config  : Seed={seed}, Runs={runs}\n')
 
     print('>>> [1] Random Scaling & Complexity <<<')
-    h1 = f"{'N':>6} | {'Median(ms)':>10} | {'Min(ms)':>9} | {'Comparisons':>13} | {'PeakMem(KB)':>11} | {'Empirical O(N^k)':>16}"
+    h1 = f"{'N':>6} | {'Time(ms)':>10} | {'Comparisons':>12} | {'Writes':>11} | {'Mem(KB)':>7} | {'Cmp O(N^k)':>10} | {'Wrt O(N^k)':>10}"
     print(h1)
     print('-' * len(h1))
 
     prev_n: Optional[int] = None
     prev_comps: Optional[int] = None
+    prev_writes: Optional[int] = None
 
     for n in sizes:
-        raw_data = generate_data(n, 'Random', seed)
-        med_ms, min_ms, comps, mem_kb = _measure_case(sort_fn, raw_data, runs)
+        raw_data = generate_data(n, 'Random', seed=seed)
+        med_ms, comps, writes, mem_kb = _measure_case(sort_fn, raw_data, runs)
 
-        if prev_n is not None and prev_comps and prev_comps > 0 and comps > 0:
-            k = math.log(comps / prev_comps) / math.log(n / prev_n)
-            order_str = f'O(N^{k:.2f})'
-        else:
-            order_str = '-'
+        cmp_order = _calc_order(prev_n, prev_comps, n, comps)
+        wrt_order = _calc_order(prev_n, prev_writes, n, writes)
 
-        print(f'{n:>6} | {med_ms:>10.3f} | {min_ms:>9.3f} | {comps:>13,d} | {mem_kb:>10.1f} | {order_str:>16}')
-        prev_n, prev_comps = n, comps
+        print(f'{n:>6} | {med_ms:>10.3f} | {comps:>12,d} | {writes:>11,d} | {mem_kb:>7.1f} | {cmp_order:>10} | {wrt_order:>10}')
+        prev_n, prev_comps, prev_writes = n, comps, writes
 
     print(f'\n>>> [2] Edge Patterns (Fixed N = {mid_n}) <<<')
-    h2 = f"{'Pattern':<14} | {'Median(ms)':>10} | {'Min(ms)':>9} | {'Comparisons':>13} | {'PeakMem(KB)':>11}"
+    h2 = f"{'Pattern':<14} | {'Time(ms)':>10} | {'Comparisons':>12} | {'Writes':>11} | {'Mem(KB)':>7}"
     print(h2)
     print('-' * len(h2))
 
     for pat in edge_patterns:
-        raw_data = generate_data(mid_n, pat, seed)
-        med_ms, min_ms, comps, mem_kb = _measure_case(sort_fn, raw_data, runs)
-        print(f'{pat:<14} | {med_ms:>10.3f} | {min_ms:>9.3f} | {comps:>13,d} | {mem_kb:>10.1f}')
+        raw_data = generate_data(mid_n, pat, seed=seed)
+        med_ms, comps, writes, mem_kb = _measure_case(sort_fn, raw_data, runs)
+        print(f'{pat:<14} | {med_ms:>10.3f} | {comps:>12,d} | {writes:>11,d} | {mem_kb:>7.1f}')
 
 
 if __name__ == '__main__':
-    run_benchmark(gss_sort, [10, 100, 1000, 3000], 5)
+    target_sort = gss_sort
+    run_benchmark(target_sort, sizes=[10, 100, 1000, 2000], runs=5, seed=42)
