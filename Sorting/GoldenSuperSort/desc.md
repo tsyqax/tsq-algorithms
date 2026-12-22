@@ -4,7 +4,7 @@ Below description by AI, because my energy is almost zero.
 
 ## Complexity
 - Time Complexity (Comparisons): O(N^2) (Best: Ω(N^2), Average/Empirical: ≈ O(N^2))
-- Write Complexity (Swaps/Moves): O(N log N) (Empirical: ≈ O(N^1.17 ~ N^1.25), Best: Ω(1))
+- Write Complexity (Assignments): O(N log N) (Empirical: ≈ O(N^1.17 ~ N^1.25), Best: Ω(1))
 - Space Complexity: O(1) (In-place)
 
 ## Step
