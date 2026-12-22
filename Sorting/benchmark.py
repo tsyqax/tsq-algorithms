@@ -8,9 +8,6 @@ import os
 import platform
 from typing import Callable, List, Optional
 
-from gss_sort import gss_sort
-
-
 class OpCounter:
     comparisons: int = 0
 
