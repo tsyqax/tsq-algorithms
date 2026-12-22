@@ -8,9 +8,6 @@ import time
 import tracemalloc
 from typing import Callable, List, Optional, Tuple
 
-from gss_sort import gss_sort
-
-
 class OpCounter:
     comparisons: int = 0
     writes: int = 0
@@ -177,5 +174,5 @@ def run_benchmark(sort_fn: Callable[[list], None], sizes: List[int], runs: int =
 
 
 if __name__ == '__main__':
-    target_sort = gss_sort
+    target_sort = None
     run_benchmark(target_sort, sizes=[10, 100, 1000, 2000], runs=5, seed=42)
