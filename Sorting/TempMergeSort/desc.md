@@ -3,6 +3,7 @@ use temp for sorting!
 Below description by AI, because my energy is almost zero.
 
 ## Complexity
+Stability: True
 Time Complexity (Comparisons): O(N log N) (Best: Ω(N log N), Empirical: ≈ 0.92 N log2 N)  
 Write Complexity (Assignments): O(N log N) (Best: Ω(1), Empirical: ≈ 0.88 N log2 N)  
 Space Complexity: O(N / 2) worst-case (Best: Ω(log N) stack space, Adaptive: ≈ 0.25 N average)*  
@@ -46,6 +47,37 @@ Reversed       |      2.735 |        5,044 |       9,976 |     6.5
 NearlySorted   |      1.178 |        6,271 |       3,156 |     0.5
 ManyDups       |      2.334 |        8,481 |       8,005 |     3.5
 Sawtooth       |      1.610 |        6,987 |       4,538 |     3.5
+```
+```
+--- Stability Benchmark ---
+Target : temp_merge_sort
+Sizes  : (10, 100, 1000), Seed=43
+
+[N = 10]
+  AllEqual        : PASS
+  HighDups        : PASS
+  MediumDups      : PASS
+  ShuffledPairs   : PASS
+  ReversedDups    : PASS
+  SawtoothDups    : PASS
+
+[N = 100]
+  AllEqual        : PASS
+  HighDups        : PASS
+  MediumDups      : PASS
+  ShuffledPairs   : PASS
+  ReversedDups    : PASS
+  SawtoothDups    : PASS
+
+[N = 1000]
+  AllEqual        : PASS
+  HighDups        : PASS
+  MediumDups      : PASS
+  ShuffledPairs   : PASS
+  ReversedDups    : PASS
+  SawtoothDups    : PASS
+
+Summary: 18 / 18 Passed
 ```
 
 ## Other Algorithms' Bench
