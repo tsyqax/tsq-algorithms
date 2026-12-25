@@ -5,8 +5,8 @@ Below description by AI, because my energy is almost zero.
 ## Complexity
 Stability: True
 Time Complexity (Comparisons): O(N log N) (Best: Ω(N log N), Empirical: ≈ 0.92 N log2 N)  
-Write Complexity (Assignments): O(N log N) (Best: Ω(1), Empirical: ≈ 0.88* N log2 N)  
--> If include writing dynamic list, then 0.92 is Empirical constant!!  
+Write Complexity (Assignments): O(N log N) (Best: Ω(1), Empirical: ≈ 0.92* N log2 N)  
+-> If include writing dynamic list, then 1.6 is Empirical constant!!  
 Space Complexity: O(N / 2) worst-case (Best: Ω(log N) stack space, Adaptive: ≈ 0.25 N average)*  
 -> Worst Space Complexity could be jump to N, but this due to allocate dynamic list!!
 
@@ -35,20 +35,46 @@ Config  : Seed=42, Runs=5
 >>> [1] Random Scaling & Complexity <<<
      N |   Time(ms) |  Comparisons |      Writes | Mem(KB) | Cmp O(N^k) | Wrt O(N^k)
 ------------------------------------------------------------------------------------
-   100 |      0.187 |          549 |         543 |     0.8 |          - |          -
-  1000 |      2.700 |        8,704 |       8,749 |     3.5 |  O(N^1.20) |  O(N^1.21)
- 10000 |     38.056 |      120,383 |     120,450 |    48.5 |  O(N^1.14) |  O(N^1.14)
-100000 |    487.235 |    1,536,387 |   1,536,646 |   384.5 |  O(N^1.11) |  O(N^1.11)
+   100 |      0.181 |          549 |         543 |     0.8 |          - |          -
+  1000 |      2.726 |        8,704 |       8,749 |     3.5 |  O(N^1.20) |  O(N^1.21)
+ 10000 |     37.567 |      120,383 |     120,450 |    48.5 |  O(N^1.14) |  O(N^1.14)
+100000 |    484.005 |    1,536,387 |   1,536,646 |   384.5 |  O(N^1.11) |  O(N^1.11)
 
 >>> [2] Edge Patterns (Fixed N = 1000) <<<
 Pattern        |   Time(ms) |  Comparisons |      Writes | Mem(KB)
 ------------------------------------------------------------------
-Sorted         |      0.632 |        4,932 |           0 |     0.4
-Reversed       |      2.735 |        5,044 |       9,976 |     6.5
-NearlySorted   |      1.178 |        6,271 |       3,156 |     0.5
-ManyDups       |      2.334 |        8,481 |       8,005 |     3.5
-Sawtooth       |      1.610 |        6,987 |       4,538 |     3.5
+Sorted         |      0.652 |        4,932 |           0 |     0.4
+Reversed       |      2.659 |        5,044 |       9,976 |     6.5
+NearlySorted   |      1.236 |        6,271 |       3,156 |     0.5
+ManyDups       |      2.333 |        8,481 |       8,005 |     3.5
+Sawtooth       |      1.605 |        6,987 |       4,538 |     3.5
 ```
+```
+=== Sorting Benchmark  (temp_merge_sort) ===
+OS      : Windows (x64)
+CPU     : Cores: 12
+Compiler: GCC 16.2.0
+Config  : Seed=42, Runs=5
+
+>>> [1] Random Scaling & Complexity <<<
+     N |   Time(ms) |  Comparisons |      Writes | Mem(KB) | Cmp O(N^k) | Wrt O(N^k)
+------------------------------------------------------------------------------------
+   100 |      0.020 |          538 |         872 |     0.2 |          - |          -
+  1000 |      0.148 |        8,703 |      14,381 |     1.5 |  O(N^1.21) |  O(N^1.22)
+ 10000 |      2.123 |      120,459 |     212,610 |    24.0 |  O(N^1.14) |  O(N^1.17)
+100000 |     24.105 |    1,536,414 |   2,665,725 |   192.0 |  O(N^1.11) |  O(N^1.10)
+
+>>> [2] Edge Patterns (Fixed N = 1000) <<<
+Pattern        |   Time(ms) |  Comparisons |      Writes | Mem(KB)
+------------------------------------------------------------------
+Sorted         |      0.012 |        4,932 |           0 |     0.0
+Reversed       |      0.130 |        5,044 |      17,476 |     3.0
+NearlySorted   |      0.029 |        6,265 |       4,668 |     0.0
+ManyDups       |      0.100 |        8,440 |      12,998 |     1.5
+Sawtooth       |      0.043 |        6,987 |       8,047 |     1.5
+```
+
+
 ```
 --- Stability Benchmark ---
 Target : temp_merge_sort
@@ -82,6 +108,7 @@ Summary: 18 / 18 Passed
 ```
 
 ## Other Algorithms' Bench
+### pypy_timsort
 ```
 === Sorting Benchmark  (pypy_timsort) ===
 OS      : Windows-11-10.0.26300-SP0 (AMD64)
@@ -107,6 +134,34 @@ ManyDups       |      5.369 |        6,772 |      18,272 |     6.2
 Sawtooth       |      2.772 |        4,389 |       3,366 |     6.5
 ```
 
+### std::stable_sort
+
+```
+=== Sorting Benchmark  (std_stable_sort) ===
+OS      : Windows (x64)
+CPU     : Cores: 12
+Compiler: GCC 16.2.0
+Config  : Seed=42, Runs=5
+
+>>> [1] Random Scaling & Complexity <<<
+     N |   Time(ms) |  Comparisons |      Writes | Mem(KB) | Cmp O(N^k) | Wrt O(N^k)
+------------------------------------------------------------------------------------
+   100 |      0.002 |          589 |         908 |     0.2 |          - |          -
+  1000 |      0.018 |        9,803 |      13,244 |     2.0 |  O(N^1.22) |  O(N^1.16)
+ 10000 |      0.761 |      127,796 |     152,389 |    19.5 |  O(N^1.12) |  O(N^1.06)
+100000 |     10.362 |    1,595,157 |   1,921,383 |   195.3 |  O(N^1.10) |  O(N^1.10)
+
+>>> [2] Edge Patterns (Fixed N = 1000) <<<
+Pattern        |   Time(ms) |  Comparisons |      Writes | Mem(KB)
+------------------------------------------------------------------
+Sorted         |      0.008 |        5,964 |      11,213 |     2.0
+Reversed       |      0.013 |        4,292 |      14,701 |     2.0
+NearlySorted   |      0.011 |        7,280 |      11,730 |     2.0
+ManyDups       |      0.016 |        9,590 |      13,042 |     2.0
+Sawtooth       |      0.011 |        7,953 |      11,776 |     2.0
+```
+
+### basic_merge_sort (standard_merge_sort)
 ```
 === Sorting Benchmark  (standard_merge_sort) ===
 OS      : Windows-11-10.0.26300-SP0 (AMD64)
@@ -130,4 +185,30 @@ Reversed       |      1.789 |        5,044 |       9,976 |     8.3
 NearlySorted   |      1.598 |        6,271 |       6,314 |     8.3
 ManyDups       |      1.972 |        8,481 |       8,952 |     8.3
 Sawtooth       |      1.697 |        6,987 |       7,197 |     8.3
+```
+
+
+```
+=== Sorting Benchmark  (basic_merge_sort) ===
+OS      : Windows (x64)
+CPU     : Cores: 12
+Compiler: GCC 16.2.0
+Config  : Seed=42, Runs=5
+
+>>> [1] Random Scaling & Complexity <<<
+     N |   Time(ms) |  Comparisons |      Writes | Mem(KB) | Cmp O(N^k) | Wrt O(N^k)
+------------------------------------------------------------------------------------
+   100 |      0.002 |          538 |       1,344 |     0.4 |          - |          -
+  1000 |      0.030 |        8,703 |      19,952 |     3.9 |  O(N^1.21) |  O(N^1.17)
+ 10000 |      1.018 |      120,459 |     267,232 |    39.1 |  O(N^1.14) |  O(N^1.13)
+100000 |     13.228 |    1,536,414 |   3,337,856 |   390.6 |  O(N^1.11) |  O(N^1.10)
+
+>>> [2] Edge Patterns (Fixed N = 1000) <<<
+Pattern        |   Time(ms) |  Comparisons |      Writes | Mem(KB)
+------------------------------------------------------------------
+Sorted         |      0.018 |        4,932 |      19,952 |     3.9
+Reversed       |      0.018 |        5,044 |      19,952 |     3.9
+NearlySorted   |      0.019 |        6,265 |      19,952 |     3.9
+ManyDups       |      0.025 |        8,440 |      19,952 |     3.9
+Sawtooth       |      0.020 |        6,987 |      19,952 |     3.9
 ```
