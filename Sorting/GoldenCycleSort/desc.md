@@ -1,11 +1,12 @@
 # GoldenCycleSort
-GSS + CCS = GCS!!
+GSS + CCS = GCS!!  
 Below description by AI, because my energy is almost zero.
 
 ## Complexity
 - Time Complexity (Comparisons): O(N^2) (Best: Ω(N^1.5), Average/Empirical: ≈ O(N^1.54 ~ N^1.78))
 - Write Complexity (Assignments): O(N^2) (Worst/Reversed Empirical: ≈ O(N^1.47), Random Empirical: ≈ O(N^1.40 ~ N^1.71), Best: Ω(1))
 - Space Complexity: O(1) (In-place)
+- Stability: false
 
 ## Step
 1. Cyclic & Golden-Ratio State Initialization:
