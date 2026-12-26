@@ -4,7 +4,7 @@ Below description by AI, because my energy is almost zero.
 
 ## Complexity
 - Time Complexity (Comparisons): O(N^2) (Best: Ω(N), Average/Empirical: ≈ O(N^1.51 ~ N^1.82))
-- Write Complexity (Assignments): O(N^2) (Empirical: ≈ O(N^1.47 ~ N^1.71), Best: Ω(1))
+- Write Complexity (Assignments): O(N^2) (Worst/Reversed Empirical: O(N^2), Random Empirical: ≈ O(N^1.47 ~ N^1.71), Best: Ω(1))
 - Space Complexity: O(1) (In-place)
 - Stability: false
 
