@@ -6,23 +6,23 @@ Below description by AI, because my energy is almost zero.
 Stability: True
 Time Complexity (Comparisons): O(N log N) (Best: Ω(N log N), Empirical: ≈ 0.92 N log2 N)  
 Write Complexity (Assignments): O(N log N) (Best: Ω(1), Empirical: ≈ 0.92* N log2 N)  
--> If include writing dynamic list, then 1.6 is Empirical constant!!  
+-> If include writing dynamic list, then 1.383 is Empirical constant!!  
 Space Complexity: O(N / 2) worst-case (Best: Ω(log N) stack space, Adaptive: ≈ 0.25 N average)*  
--> Worst Space Complexity could be jump to N, but this due to allocate dynamic list!!
 
 ## Step
-1. Recursive Partitioning: Recursively divide the array into two sorted subarrays (left to mid, and mid to right) down to single-element base cases before initiating the merge phase.
-2. Initial Prefix Skip: Advance the left pointer (L) linearly while arr[L] <= arr[R] and the temporary queue is empty. If L reaches mid, the subarrays are already in order and the merge terminates immediately with zero writes.
-3. State Initialization: Upon encountering the first inversion (arr[L] > arr[R]), allocate a dynamic circular buffer (buf, initial capacity 16) to act as a FIFO waiting queue. Store the displaced arr[L] at index 0, write arr[R] into arr[L], and advance L and R.
-4. Left Subarray Resolution: While L < mid, fill arr[L] sequentially and advance L unconditionally at the end of each iteration:
-   - If the buffer is empty (count == 0), compare arr[L] and arr[R]. If arr[R] < arr[L], push arr[L] to the buffer tail, write arr[R] to arr[L], and advance R; otherwise leave arr[L] in place.
-   - If the buffer is non-empty (count > 0), compare arr[R] against the buffer front (buf[head]):
-     - If R < right and arr[R] < buf[head], expand buf (doubling capacity) if full, store arr[L] at the buffer tail, write arr[R] to arr[L], and advance R.
-     - Otherwise, pop buf[head] to write into arr[L] and store the displaced arr[L] at the buffer tail. Advance the buffer tail pointer unconditionally.
-5. Right Subarray Resolution & Logical Gap Tracking: Once L reaches mid, advance a write pointer (curr) from mid to right unconditionally on each step, tracking vacated slots logically without writing null markers:
-   - If the buffer is empty (count == 0) and curr == R, terminate the merge early as all remaining elements are already in place.
-   - If curr < R (vacated garbage slot), fill arr[curr] with arr[R] if the buffer is empty or arr[R] < buf[head] (advancing R); otherwise pop buf[head] into arr[curr].
-   - If curr == R (active element slot with non-empty buffer), check if arr[curr] >= buf[head]. If so, pop buf[head] into arr[curr] and push the displaced arr[curr] to the buffer tail. Advance R unconditionally.
+1. Recursive Partitioning: Recursively divide the array into two sorted subarrays (left to mid, and mid to right) down to single-element base cases, passing a reusable circular chunk pool (pool) across merge calls.
+2. Initial Prefix Skip: Advance the left pointer (L) linearly while arr[L] <= arr[R]. If L reaches mid, the subarrays are already in order and the merge terminates immediately with zero writes and zero allocations.
+3. State Initialization: Upon encountering the first inversion (arr[L] > arr[R]), initialize or reuse the unrolled circular chunk ring (RingChunk, fixed chunk capacity CAP = 64) as a FIFO waiting queue. Store the displaced arr[L] at head_chk->data[0], write arr[R] into arr[L], and advance L and R.
+4. Left Subarray Resolution: While L < mid, resolve arr[L] sequentially and advance L unconditionally at the end of each iteration:
+   - If the queue is empty (count == 0), compare arr[L] and arr[R]. If R < right and arr[R] < arr[L], reset chunk indices if at chunk boundary, push arr[L] to tail_chk, write arr[R] to arr[L], and advance R; otherwise leave arr[L] in place.
+   - If the queue is non-empty (count > 0), push the displaced arr[L] to tail_chk unconditionally (allocating and linking a new RingChunk between tail_chk and head_chk with zero element copies if the ring is full), then compare arr[R] against head_chk->data[h_idx]:
+     - If R < right and arr[R] < head_chk->data[h_idx], increment count, write arr[R] to arr[L], and advance R.
+     - Otherwise, pop head_chk->data[h_idx] into arr[L] and advance h_idx (following head_chk->next at chunk boundaries).
+5. Right Subarray Resolution & Logical Gap Tracking: Once L reaches mid, advance a write pointer (curr) from mid to right while count > 0 or curr < R, tracking vacated slots logically without writing null markers:
+   - If curr < R (vacated garbage slot), fill arr[curr] with arr[R] if the queue is empty or R < right and arr[R] < head_chk->data[h_idx] (advancing R); otherwise pop head_chk->data[h_idx] into arr[curr] and decrement count.
+   - If curr == R (active element slot with non-empty queue), check if arr[curr] >= head_chk->data[h_idx]. If so, push the displaced arr[curr] to tail_chk (linking a new RingChunk if full) and pop head_chk->data[h_idx] into arr[curr]. Advance R unconditionally.
+6. Pool Cleanup: After the top-level recursive sort completes, break the circular next pointer of pool and deallocate all linked chunks in a single linear pass.
+
 
 ## Bench
 ```
@@ -31,23 +31,25 @@ OS      : Windows-11-10.0.26300-SP0 (AMD64)
 CPU     : AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD (Cores: 12)
 Python  : CPython 3.15.2
 Config  : Seed=42, Runs=5
+ElemSize: Tracked=40B, Raw=28B
+Note    : Writes count tracks primary array mutations only (temp buffer writes excluded)
 
 >>> [1] Random Scaling & Complexity <<<
      N |   Time(ms) |  Comparisons |      Writes | Mem(KB) | Cmp O(N^k) | Wrt O(N^k)
 ------------------------------------------------------------------------------------
-   100 |      0.181 |          549 |         543 |     0.8 |          - |          -
-  1000 |      2.726 |        8,704 |       8,749 |     3.5 |  O(N^1.20) |  O(N^1.21)
- 10000 |     37.567 |      120,383 |     120,450 |    48.5 |  O(N^1.14) |  O(N^1.14)
-100000 |    484.005 |    1,536,387 |   1,536,646 |   384.5 |  O(N^1.11) |  O(N^1.11)
+   100 |      0.155 |          549 |         543 |     0.7 |          - |          -
+  1000 |      2.229 |        8,704 |       8,749 |     2.8 |  O(N^1.20) |  O(N^1.21)
+ 10000 |     29.759 |      120,383 |     120,450 |    21.9 |  O(N^1.14) |  O(N^1.14)
+100000 |    387.437 |    1,536,387 |   1,536,646 |   231.0 |  O(N^1.11) |  O(N^1.11)
 
 >>> [2] Edge Patterns (Fixed N = 1000) <<<
 Pattern        |   Time(ms) |  Comparisons |      Writes | Mem(KB)
 ------------------------------------------------------------------
-Sorted         |      0.652 |        4,932 |           0 |     0.4
-Reversed       |      2.659 |        5,044 |       9,976 |     6.5
-NearlySorted   |      1.236 |        6,271 |       3,156 |     0.5
-ManyDups       |      2.333 |        8,481 |       8,005 |     3.5
-Sawtooth       |      1.605 |        6,987 |       4,538 |     3.5
+Sorted         |      0.594 |        4,932 |           0 |     0.0
+Reversed       |      2.023 |        5,044 |       9,976 |     4.6
+NearlySorted   |      1.048 |        6,271 |       3,156 |     1.1
+ManyDups       |      1.913 |        8,481 |       8,005 |     2.9
+Sawtooth       |      1.352 |        6,987 |       4,538 |     2.8
 ```
 ```
 === Sorting Benchmark  (temp_merge_sort) ===
@@ -55,23 +57,24 @@ OS      : Windows (x64)
 CPU     : Cores: 12
 Compiler: GCC 16.2.0
 Config  : Seed=42, Runs=5
+ElemSize: Tracked=4B, Raw=4B
 
 >>> [1] Random Scaling & Complexity <<<
      N |   Time(ms) |  Comparisons |      Writes | Mem(KB) | Cmp O(N^k) | Wrt O(N^k)
 ------------------------------------------------------------------------------------
-   100 |      0.020 |          538 |         872 |     0.2 |          - |          -
-  1000 |      0.148 |        8,703 |      14,381 |     1.5 |  O(N^1.21) |  O(N^1.22)
- 10000 |      2.123 |      120,459 |     212,610 |    24.0 |  O(N^1.14) |  O(N^1.17)
-100000 |     24.105 |    1,536,414 |   2,665,725 |   192.0 |  O(N^1.11) |  O(N^1.10)
+   100 |      0.003 |          538 |         827 |     0.3 |          - |          -
+  1000 |      0.053 |        8,703 |      12,976 |     1.3 |  O(N^1.21) |  O(N^1.20)
+ 10000 |      1.198 |      120,459 |     179,523 |    10.6 |  O(N^1.14) |  O(N^1.14)
+100000 |     15.165 |    1,536,414 |   2,296,438 |   101.3 |  O(N^1.11) |  O(N^1.11)
 
 >>> [2] Edge Patterns (Fixed N = 1000) <<<
 Pattern        |   Time(ms) |  Comparisons |      Writes | Mem(KB)
 ------------------------------------------------------------------
-Sorted         |      0.012 |        4,932 |           0 |     0.0
-Reversed       |      0.130 |        5,044 |      17,476 |     3.0
-NearlySorted   |      0.029 |        6,265 |       4,668 |     0.0
-ManyDups       |      0.100 |        8,440 |      12,998 |     1.5
-Sawtooth       |      0.043 |        6,987 |       8,047 |     1.5
+Sorted         |      0.010 |        4,932 |           0 |     0.0
+Reversed       |      0.036 |        5,044 |      14,908 |     2.1
+NearlySorted   |      0.017 |        6,265 |       4,668 |     0.5
+ManyDups       |      0.034 |        8,440 |      11,791 |     1.3
+Sawtooth       |      0.021 |        6,987 |       6,811 |     1.3
 ```
 
 
