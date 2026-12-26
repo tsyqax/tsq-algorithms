@@ -14,6 +14,7 @@
 #include <string>
 #include <thread>
 #include <vector>
+#include <deque>
 
 using namespace std;
 
@@ -265,7 +266,8 @@ void run_benchmark(const string& name, SortTrackedFn sort_tracked, SortRawFn sor
     cout << "OS      : " << get_os_info() << "\n";
     cout << "CPU     : Cores: " << thread::hardware_concurrency() << "\n";
     cout << "Compiler: GCC " << __VERSION__ << "\n";
-    cout << "Config  : Seed=" << seed << ", Runs=" << runs << "\n\n";
+    cout << "Config  : Seed=" << seed << ", Runs=" << runs << "\n";
+	cout << "ElemSize: Tracked=" << sizeof(TrackedInt) << "B, Raw=" << sizeof(int) << "B\n\n";
 
     cout << ">>> [1] Random Scaling & Complexity <<<\n";
     cout << setw(6) << "N" << " | "
