@@ -1,5 +1,7 @@
 def gss_sort(arr: list) -> None:
 	n = len(arr)
+	if n == 0: return
+	
 	mid = n // 2
 	if arr[mid] < arr[0]:
 		arr[mid], arr[0] = arr[0], arr[mid]
