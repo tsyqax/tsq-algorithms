@@ -5,6 +5,7 @@ import platform
 import random
 import statistics
 import time
+import sys
 import tracemalloc
 from typing import Callable, List, Optional, Tuple
 
@@ -137,11 +138,16 @@ def run_benchmark(sort_fn: Callable[[list], None], sizes: List[int], runs: int =
     mid_n = sizes[(len(sizes) - 1) // 2]
     edge_patterns = ['Sorted', 'Reversed', 'NearlySorted', 'ManyDups', 'Sawtooth']
 
-    print('=== Sorting Benchmark ===')
+    elem_bytes = sys.getsizeof(TrackedInt(0))
+    raw_bytes = sys.getsizeof(0)
+
+    print(f'=== Sorting Benchmark  ({sort_fn.__name__}) ===')
     print(f'OS      : {platform.platform()} ({platform.machine()})')
     print(f"CPU     : {platform.processor() or 'Unknown'} (Cores: {os.cpu_count()})")
     print(f'Python  : {platform.python_implementation()} {platform.python_version()}')
-    print(f'Config  : Seed={seed}, Runs={runs}\n')
+    print(f'Config  : Seed={seed}, Runs={runs}')
+    print(f'ElemSize: Tracked={elem_bytes}B, Raw={raw_bytes}B')
+    print(f'Note    : Writes count tracks primary array mutations only (temp buffer writes excluded)\n')
 
     print('>>> [1] Random Scaling & Complexity <<<')
     h1 = f"{'N':>6} | {'Time(ms)':>10} | {'Comparisons':>12} | {'Writes':>11} | {'Mem(KB)':>7} | {'Cmp O(N^k)':>10} | {'Wrt O(N^k)':>10}"
