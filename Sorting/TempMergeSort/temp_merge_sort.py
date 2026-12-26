@@ -1,86 +1,98 @@
-def temp_merge_sort(arr):
-    def merge(left, mid, right):
-        L = left
-        R = mid
+CAP = 64
 
-        while L < mid and arr[L] <= arr[R]:
-            L += 1
+class RingChunk:
+    __slots__ = ('data', 'next')
+    def __init__(self, next_chk=None):
+        self.data = [None] * CAP
+        self.next = next_chk if next_chk is not None else self
+
+def merge(arr, left, mid, right, pool):
+    L, R = left, mid
+    while L < mid and arr[L] <= arr[R]:
+        L += 1
         if L == mid:
             return
 
-        cap = 8
-        buf = [None] * cap
-        buf[0] = arr[L]
-        arr[L] = arr[R]
-        L += 1
-        R += 1
-        head = 0
-        tail = 1
-        count = 1
+    if pool[0] is None:
+        pool[0] = RingChunk()
+    head_chk = tail_chk = pool[0]
 
-        while L < mid:
-            if count == 0:
-                if not (R >= right or arr[L] <= arr[R]):
-                    buf[tail] = arr[L]
-                    tail = (tail + 1) % cap
-                    count = 1
-                    arr[L] = arr[R]
-                    R += 1
-            else:
-                if R < right and arr[R] < buf[head]:
-                    if count == cap:
-                        new_cap = cap * 2
-                        new_buf = [None] * new_cap
-                        for i in range(count):
-                            new_buf[i] = buf[(head + i) % cap]
-                        buf = new_buf
-                        head = 0
-                        tail = count
-                        cap = new_cap
-                    buf[tail] = arr[L]
-                    count += 1
-                    arr[L] = arr[R]
-                    R += 1
-                else:
-                    val_T = buf[head]
-                    head = (head + 1) % cap
-                    buf[tail] = arr[L]
-                    arr[L] = val_T
-                tail = (tail + 1) % cap
-            L += 1
-            
-        curr = mid
-        while curr < right:
-            if count == 0 and curr == R:
-                break
+    head_chk.data[0] = arr[L]
+    arr[L] = arr[R]
+    L += 1
+    R += 1
+    h_idx, t_idx, count = 0, 1, 1
 
-            if curr < R:
-                if count == 0:
-                    arr[curr] = arr[R]
-                    R += 1
-                elif R >= right or buf[head] <= arr[R]:
-                    arr[curr] = buf[head]
-                    head = (head + 1) % cap
-                    count -= 1
-                else:
-                    arr[curr] = arr[R]
-                    R += 1
-            else:
-                if arr[curr] >= buf[head]:
-                    val_T = buf[head]
-                    head = (head + 1) % cap
-                    buf[tail] = arr[curr]
-                    tail = (tail + 1) % cap
-                    arr[curr] = val_T
+    while L < mid:
+        if count == 0:
+            if R < right and arr[R] < arr[L]:
+                if t_idx == CAP:
+                    tail_chk = head_chk = tail_chk.next
+                    t_idx = h_idx = 0
+                tail_chk.data[t_idx] = arr[L]
+                t_idx += 1
+                arr[L] = arr[R]
                 R += 1
-            curr += 1
+                count = 1
+        else:
+            if t_idx == CAP:
+                if tail_chk.next is head_chk:
+                    tail_chk.next = RingChunk(head_chk)
+                tail_chk = tail_chk.next
+                t_idx = 0
+            tail_chk.data[t_idx] = arr[L]
+            t_idx += 1
 
-    def sort(left, right):
-        if right - left <= 1:
-            return
-        mid = (left + right) // 2
-        sort(left, mid)
-        sort(mid, right)
-        merge(left, mid, right)
+            if R < right and arr[R] < head_chk.data[h_idx]:
+                arr[L] = arr[R]
+                R += 1
+                count += 1
+            else:
+                arr[L] = head_chk.data[h_idx]
+                h_idx += 1
+                if h_idx == CAP:
+                    h_idx = 0
+                    head_chk = head_chk.next
+        L += 1
 
-    sort(0, len(arr))
+    curr = mid
+    while curr < right and (count > 0 or curr < R):
+        if curr < R:
+            if count == 0 or (R < right and arr[R] < head_chk.data[h_idx]):
+                arr[curr] = arr[R]
+                R += 1
+            else:
+                arr[curr] = head_chk.data[h_idx]
+                h_idx += 1
+                if h_idx == CAP:
+                    h_idx = 0
+                    head_chk = head_chk.next
+                count -= 1
+        else:
+            if arr[curr] >= head_chk.data[h_idx]:
+                if t_idx == CAP:
+                    if tail_chk.next is head_chk:
+                        tail_chk.next = RingChunk(head_chk)
+                    tail_chk = tail_chk.next
+                    t_idx = 0
+                tail_chk.data[t_idx] = arr[curr]
+                t_idx += 1
+                arr[curr] = head_chk.data[h_idx]
+                h_idx += 1
+                if h_idx == CAP:
+                    h_idx = 0
+                    head_chk = head_chk.next
+            R += 1
+        curr += 1
+
+def sort2(arr, left, right, pool):
+    if right - left <= 1:
+        return
+    mid = (left + right) // 2
+    sort2(arr, left, mid, pool)
+    sort2(arr, mid, right, pool)
+    merge(arr, left, mid, right, pool)
+
+def temp_merge_sort(arr):
+    pool = [None]
+    sort2(arr, 0, len(arr), pool)
