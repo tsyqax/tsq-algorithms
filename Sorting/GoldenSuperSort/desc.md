@@ -25,7 +25,7 @@ Below description by AI, because my energy is almost zero.
 
 ## Bench
 ```
-=== Sorting Benchmark ===
+=== Sorting Benchmark (gss_sort) ===
 OS      : Windows-11-10.0.26300-SP0 (AMD64)
 CPU     : AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD (Cores: 12)
 Python  : CPython 3.15.2
