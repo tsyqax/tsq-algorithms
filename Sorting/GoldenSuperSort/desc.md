@@ -6,6 +6,7 @@ Below description by AI, because my energy is almost zero.
 - Time Complexity (Comparisons): O(N^2) (Best: Ω(N^2), Average/Empirical: ≈ O(N^2))
 - Write Complexity (Assignments): O(N log N) (Empirical: ≈ O(N^1.17 ~ N^1.25), Best: Ω(1))
 - Space Complexity: O(1) (In-place)
+- Stability: false
 
 ## Step
 1. Initial Boundary Alignment: Compare the middle element (arr[n // 2]) with the leftmost element (arr[0]), swapping them if the middle element is smaller to establish a baseline order before iteration begins.
