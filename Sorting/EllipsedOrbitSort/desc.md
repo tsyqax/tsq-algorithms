@@ -1,4 +1,4 @@
-# Ellipse Orbit Sort
+# Ellipsed Orbit Sort
 Use Rotate in Oribit for sorting!  
 Below description by AI, because my energy is almost zero.
 
