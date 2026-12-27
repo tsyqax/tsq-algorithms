@@ -14,7 +14,7 @@ Below description by AI, because my energy is almost zero.
    - Initialize the right focus rm = n // 2 and left focus lm = rm - gap.
 
 2. Asymmetric Orbital Radius Contraction (orbit):
-   - Iterate orbit downward from n // 2 to 1 - gap (stopping at 1 for odd n, or 0 for even n).
+   - Iterate orbit downward from n // 2 to -gap (stopping at 1 for odd n, or 0 for even n).
    - Split the orbital span asymmetrically into left_r = (orbit + 1) // 2 and right_r = orbit // 2 to create a 1-step staggered elliptical offset on odd spans.
 
 3. Full-Revolution Cyclic Sweep:
