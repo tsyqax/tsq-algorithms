@@ -1,5 +1,5 @@
 # Stair Angle Sort
-Fold the remaining subarray in half!
+Fold the remaining subarray in half!  
 Below description by AI, because my energy is almost zero.
 
 ## Complexity
