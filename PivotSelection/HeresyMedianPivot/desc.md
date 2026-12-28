@@ -1,8 +1,8 @@
-## Heresy Median Pivot
+# Heresy Median Pivot
 Select pivot well!  
 Below description by AI, because my energy is almost zero.
 
-### Family
+## Family
 - hmp-plus (Non-Deterministic / Security Purpose):
   - Uses a k-bit cryptographic OS seed (os.urandom) to prevent white-box adversarial prediction, yielding a theoretical collapse probability of 1 / 2^k.
   - Steps:
@@ -26,7 +26,7 @@ Below description by AI, because my energy is almost zero.
     2. Return the median of the three resulting group medians (20-22 comparisons total).
 
 
-### Bench
+## Bench
 ```
 === Pivot Head-to-Head Matchup (N=1000, Runs=30, Depth=3, seed=64) ===
 
