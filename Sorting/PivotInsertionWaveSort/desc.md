@@ -2,8 +2,6 @@
 Use pivot for insertion sort!!  
 Below description by AI, because my energy is almost zero.
 
-PIWS (Partitioned Inward Insertion Sort) is designed as a lightweight, fast terminal sorting routine, making it ideal as a small-subarray cutoff inside hybrid sorting algorithms (such as Quicksort or Introsort).
-
 ## Complexity
 - Time Complexity (Comparisons): O(N^2) (Best/Sorted/Reversed: Ω(N), Empirical Random: ≈ O(N^1.73 ~ N^2.03))
 - Write Complexity (Assignments): O(N^2) (Best/Sorted: Ω(1), Reversed: O(N), Empirical Random: ≈ O(N^1.96 ~ N^2.03))
