@@ -80,7 +80,8 @@ public:
     }
 
     bool operator==(const TrackedInt& other) const {
-        return val == other.val;
+		++comparisons;
+	    return val == other.val;
     }
 };
 
@@ -326,6 +327,11 @@ void run_benchmark(const string& name, SortTrackedFn sort_tracked, SortRawFn sor
 template <typename T>
 void std_stable_sort(vector<T>& arr) {
     stable_sort(arr.begin(), arr.end());
+}
+
+template <typename T>
+void std_sort(vector<T>& arr) {
+    sort(arr.begin(), arr.end());
 }
 
 #define TARGET_SORT something
