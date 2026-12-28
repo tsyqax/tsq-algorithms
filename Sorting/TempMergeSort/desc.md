@@ -110,6 +110,29 @@ Sizes  : (10, 100, 1000), Seed=43
 Summary: 18 / 18 Passed
 ```
 
+```
+ Sorting & Cache Locality Benchmark (temp_merge_sort)
+Config  : Seed=42, Runs=1, CacheLine=64B (16 elems), L1_Sim=8KB (128 lines)
+
+>>> [1] Random Scaling, Complexity & Cache Miss Rate <<<
+     N |  RawTime(ms) |  Comparisons |      Writes | L1 Miss(%) | Cmp O(N^k)
+------------------------------------------------------------------------------------
+    10 |        0.046 |           24 |          26 |      1.16% |          -
+   100 |        0.159 |          549 |         543 |      0.40% |  O(N^1.36)
+   500 |        1.263 |        3,853 |       3,845 |      0.26% |  O(N^1.21)
+  1000 |        2.488 |        8,704 |       8,749 |      0.23% |  O(N^1.18)
+
+>>> [2] Edge Patterns Cache & Ops Check (Fixed N = 500) <<<
+Pattern        |  RawTime(ms) |  Comparisons |      Writes | L1 Miss(%)
+--------------------------------------------------------------------------
+Sorted         |        0.318 |        2,216 |           0 |      0.72%
+Reversed       |        1.065 |        2,272 |       4,488 |      0.27%
+NearlySorted   |        0.402 |        2,223 |          34 |      0.71%
+ManyDups       |        1.066 |        3,794 |       3,642 |      0.27%
+Sawtooth       |        0.756 |        3,247 |       2,045 |      0.37%
+```
+
+
 ## Other Algorithms' Bench
 ### pypy_timsort
 ```
@@ -135,6 +158,27 @@ Reversed       |      0.461 |          999 |       1,000 |     0.3
 NearlySorted   |      1.703 |        2,806 |       3,147 |     5.4
 ManyDups       |      5.369 |        6,772 |      18,272 |     6.2
 Sawtooth       |      2.772 |        4,389 |       3,366 |     6.5
+```
+
+```
+Config  : Seed=42, Runs=1, CacheLine=64B (16 elems), L1_Sim=8KB (128 lines)
+
+>>> [1] Random Scaling, Complexity & Cache Miss Rate <<<
+     N |  RawTime(ms) |  Comparisons |      Writes | L1 Miss(%) | Cmp O(N^k)
+------------------------------------------------------------------------------------
+    10 |        0.066 |           22 |          31 |      1.15% |          -
+   100 |        0.442 |          540 |       1,310 |      0.22% |  O(N^1.39)
+   500 |        3.228 |        3,812 |       9,520 |      0.14% |  O(N^1.21)
+  1000 |        6.714 |        8,628 |      20,040 |      0.13% |  O(N^1.18)
+
+>>> [2] Edge Patterns Cache & Ops Check (Fixed N = 500) <<<
+Pattern        |  RawTime(ms) |  Comparisons |      Writes | L1 Miss(%)
+--------------------------------------------------------------------------
+Sorted         |        0.185 |          499 |           0 |      3.21%
+Reversed       |        0.269 |          499 |         500 |      1.60%
+NearlySorted   |        0.722 |        1,704 |         324 |      1.23%
+ManyDups       |        3.242 |        3,515 |       9,373 |      0.15%
+Sawtooth       |        1.460 |        1,995 |       1,479 |      0.61%
 ```
 
 ### std::stable_sort
@@ -214,4 +258,26 @@ Reversed       |      0.018 |        5,044 |      19,952 |     3.9
 NearlySorted   |      0.019 |        6,265 |      19,952 |     3.9
 ManyDups       |      0.025 |        8,440 |      19,952 |     3.9
 Sawtooth       |      0.020 |        6,987 |      19,952 |     3.9
+```
+
+```
+ Sorting & Cache Locality Benchmark (standard_merge_sort)
+Config  : Seed=42, Runs=1, CacheLine=64B (16 elems), L1_Sim=8KB (128 lines)
+
+>>> [1] Random Scaling, Complexity & Cache Miss Rate <<<
+     N |  RawTime(ms) |  Comparisons |      Writes | L1 Miss(%) | Cmp O(N^k)
+------------------------------------------------------------------------------------
+    10 |        0.039 |           24 |          28 |      1.61% |          -
+   100 |        0.167 |          549 |         597 |      0.55% |  O(N^1.36)
+   500 |        1.371 |        3,853 |       4,163 |      0.37% |  O(N^1.21)
+  1000 |        4.026 |        8,704 |       9,360 |      0.33% |  O(N^1.18)
+
+>>> [2] Edge Patterns Cache & Ops Check (Fixed N = 500) <<<
+Pattern        |  RawTime(ms) |  Comparisons |      Writes | L1 Miss(%)
+--------------------------------------------------------------------------
+Sorted         |        0.727 |        2,216 |       2,216 |      0.48%
+Reversed       |        1.051 |        2,272 |       4,488 |      0.36%
+NearlySorted   |        0.790 |        2,223 |       2,233 |      0.48%
+ManyDups       |        1.193 |        3,794 |       4,030 |      0.38%
+Sawtooth       |        0.987 |        3,247 |       3,371 |      0.41%
 ```
