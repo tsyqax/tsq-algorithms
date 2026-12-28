@@ -3,13 +3,18 @@ HMP-Plus + Dup Skip HP + PIWS !!
 My favorite...  
 Below description by AI, because my energy is almost zero.
 
+## Complexity
+- Time Complexity (Comparisons): O(N log N) (Best/Sorted/Reversed: Ω(N), Average/Empirical: ≈ 1.14 N log2 N, Adversarial Collapse Probability: 1 / 2^k where k = seed bits)
+- Write Complexity (Assignments): O(N log N) (Best/Sorted: Ω(1), Reversed: O(N), Average/Empirical: ≈ 0.59 N log2 N in Python / ≈ 0.83 N log2 N in C++ due to 3-write std::swap)
+- Space Complexity: O(log N) (In-place recursive stack)
+- Stability: false
+
 ## Step
 1. Cryptographic Seed Initialization: Generate a 64-bit random seed (ex: os.urandom / std::random_device) once at entry.
 2. Small-Subarray Cutoff (PIWS): When subarray size n <= 24, finish sorting immediately using PivotInsertionWaveSort (single Hoare partition followed by inward bidirectional insertion sort).
 3. Adversarial Pivot Selection (HMP-Plus): For larger partitions, mix the seed with runtime subarray states (n, depth, q1, q3, low, high) to select 5 stratified indices and resolve their median in 6 comparisons.
 4. Duplicate-Skipping Partition (Dup Skip HP): Partition elements with a two-pointer Hoare scan and shrink boundaries j and i inward to skip contiguous elements equal to the pivot.
 5. Recursive Divide: Recursively sort the remaining left [low, j] and right [i, high] subarrays with depth + 1.
-
 
 ## Bench
 ```
