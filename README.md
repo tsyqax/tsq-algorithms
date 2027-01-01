@@ -7,4 +7,4 @@ My Trials and Trials
 - Partitioning: 1
 - Sorting By Reversals: 1
 - SubsetSum: 1
-- GA-Selection: 0 (will...)
+- GA-Selection: 1
