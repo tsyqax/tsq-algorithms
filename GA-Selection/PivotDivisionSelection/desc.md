@@ -9,6 +9,8 @@ Below description by AI, because my energy is almost zero.
 * Determinism / Stability: Stochastic (Non-deterministic due to random pivot selection and sampling)
 
 ## Step
+Note: Feel free to customize the pivot selection rule and the P ratio formula depending on your desired selection pressure.  
+
 1. Pivot Selection & Partition Initialization:
    * Sample pivot candidate(s) uniformly at random from the population of size N:
      * Single-Pivot (PDS): Draw one random index pivot_idx (or two candidates taking the higher-fitness individual in biased variants) and record its fitness pivot_fit.
